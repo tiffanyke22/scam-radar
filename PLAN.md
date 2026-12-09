@@ -6,11 +6,11 @@
 
 ## Critical path (in order)
 
-1. **Eligibility check** — read the full official Rules (excluded countries
-   list) in a live browser. The text fetch of the rules page did not return
-   the exclusion list; China eligibility is UNVERIFIED and is the biggest
-   risk. Do this first, before build weeks. If China is excluded, stop and
-   re-plan (other hackathons from the Dec 8 report do not exclude China).
+1. **Eligibility check** — ✅ VERIFIED 2026-12-08 in a live browser read of
+   the full official Rules: mainland China is NOT in the 28-item exclusion
+   list (the list includes Hong Kong, not the mainland; full-text search for
+   "China" returned zero matches). Shenzhen residents can enter. (PLAN.md
+   previously said UNVERIFIED — corrected 2026-12-09.)
 2. **AWS account** — Zoe registers an AWS account (needs a credit card on
    file; free tier covers the app; expected cost $0/mo). No one else can do
    this step.
@@ -70,11 +70,10 @@
 
 ## Risks
 
-- **China eligibility UNVERIFIED** — the full exclusion list was not
-  readable by text fetch. Verify in a live browser before Week 2.
+- **China eligibility** — ✅ VERIFIED 2026-12-08 (see step 1 above).
+  Remaining payout question: winners complete tax forms (W-8BEN for
+  non-US); payout mechanics for a China resident are unconfirmed even if
+  entry is allowed.
 - **AWS account needs Zoe's card** — the one step nobody can do for her.
 - **Live market data** — free APIs can be flaky; the app must degrade to
   the sample card, never to a blank page or invented numbers.
-- **Prize payout** — winners complete tax forms (W-8BEN for non-US);
-  payout mechanics for a China resident are unconfirmed even if entry is
-  allowed.

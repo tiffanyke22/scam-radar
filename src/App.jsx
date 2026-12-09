@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { SCENARIOS, MARKET_MINUTE_SAMPLE } from './data/scenarios.js'
 import './App.css'
 
@@ -38,6 +38,36 @@ function Trainer() {
   const [selected, setSelected] = useState(new Set())
   const [revealed, setRevealed] = useState(false)
   const [done, setDone] = useState(new Set())
+  const [secondsLeft, setSecondsLeft] = useState(60)
+  const secondsRef = useRef(60)
+
+  // 60-second countdown per scenario. It stops as soon as you check your
+  // answers, and reveals them automatically when it hits zero.
+  useEffect(() => {
+    if (revealed) return
+    const id = setInterval(() => {
+      secondsRef.current = Math.max(0, secondsRef.current - 1)
+      setSecondsLeft(secondsRef.current)
+      if (secondsRef.current === 0) {
+        clearInterval(id)
+        setRevealed(true)
+        setDone((prev) => new Set([...prev, SCENARIOS[scenarioIdx].id]))
+      }
+    }, 1000)
+    return () => clearInterval(id)
+  }, [scenarioIdx, revealed])
+
+  function resetTimer() {
+    secondsRef.current = 60
+    setSecondsLeft(60)
+  }
+
+  function goToScenario(i) {
+    setScenarioIdx(i)
+    setSelected(new Set())
+    setRevealed(false)
+    resetTimer()
+  }
 
   const scenario = SCENARIOS[scenarioIdx]
   const correct = useMemo(
@@ -65,10 +95,7 @@ function Trainer() {
   }
 
   function nextScenario() {
-    const next = (scenarioIdx + 1) % SCENARIOS.length
-    setScenarioIdx(next)
-    setSelected(new Set())
-    setRevealed(false)
+    goToScenario((scenarioIdx + 1) % SCENARIOS.length)
   }
 
   return (
@@ -86,11 +113,7 @@ function Trainer() {
           <button
             key={s.id}
             className={`tab ${i === scenarioIdx ? 'active' : ''} ${done.has(s.id) ? 'completed' : ''}`}
-            onClick={() => {
-              setScenarioIdx(i)
-              setSelected(new Set())
-              setRevealed(false)
-            }}
+            onClick={() => goToScenario(i)}
           >
             {done.has(s.id) ? '✓ ' : ''}{s.category}
           </button>
@@ -99,6 +122,16 @@ function Trainer() {
 
       <blockquote className="hook">“{scenario.hook}”</blockquote>
       <h3>{scenario.title}</h3>
+      <div className="timer-row">
+        <span className={`timer ${!revealed && secondsLeft <= 10 ? 'low' : ''}`}>
+          {revealed
+            ? secondsLeft === 0
+              ? '⏱ Time’s up — 60 seconds'
+              : `⏱ Answered with ${secondsLeft}s to spare`
+            : `⏱ ${Math.floor(secondsLeft / 60)}:${String(secondsLeft % 60).padStart(2, '0')} left`}
+        </span>
+        <span className="timer-note">A scammer wants a fast yes. Practice a right one.</span>
+      </div>
       <div className="story">
         {scenario.story.map((m, i) => (
           <div key={i} className="message">
@@ -139,6 +172,13 @@ function Trainer() {
         </button>
       ) : (
         <div className="result">
+          {secondsLeft === 0 && (
+            <p className="time-up">
+              Time ran out. A scammer counts on you deciding fast — this
+              trainer counts on you deciding right. Run it again and beat
+              the clock.
+            </p>
+          )}
           <p className="score">
             You caught {pickedCorrect} of {correct} red flags
             {pickedWrong > 0 ? ` — and flagged ${pickedWrong} thing${pickedWrong > 1 ? 's' : ''} that was not a red flag` : ' — and flagged nothing innocent'}.
@@ -163,27 +203,63 @@ function Trainer() {
   )
 }
 
+const VERIFY_STEPS = [
+  {
+    title: '1 · Verify the recipient',
+    body: 'Before you send anything, confirm who you are really paying — independently. Call the company back on the number printed in its official app or on its official site, never a number from the message that reached you. For an investment platform, check first that it is registered with the SEC or FINRA.',
+  },
+  {
+    title: '2 · Verify the channel',
+    body: 'Open the official app yourself — never tap a link in a text, email, or DM to reach your bank, broker, or exchange. Check the domain letter by letter: one letter off means a different site.',
+  },
+  {
+    title: '3 · Take a cooling-off period',
+    body: 'Wait 24 hours and talk to someone you trust before you send money. Urgency is the scammer’s tool — a real opportunity will still be there tomorrow. And remember: never pay a fee, tax, or deposit to withdraw your own money. That demand is the scam, not the cost of doing business.',
+  },
+]
+
 function VerifySteps() {
+  const [checked, setChecked] = useState(new Set())
+
+  function toggle(i) {
+    const next = new Set(checked)
+    if (next.has(i)) next.delete(i)
+    else next.add(i)
+    setChecked(next)
+  }
+
+  const allDone = checked.size === VERIFY_STEPS.length
+
   return (
     <section className="card verify">
       <div className="card-eyebrow">Before you send money anywhere</div>
-      <h2>Ask one more question. Check one more step.</h2>
-      <ol className="steps">
-        <li>
-          <strong>Open the official app yourself.</strong> Never tap a link in a
-          text, email, or DM to reach your bank, broker, or exchange.
-        </li>
-        <li>
-          <strong>Check the domain, letter by letter.</strong> One letter off
-          means a different site. Check registration with the SEC or FINRA
-          before trusting an investment platform.
-        </li>
-        <li>
-          <strong>Never pay to withdraw your own money.</strong> A fee, tax,
-          or deposit demanded before a withdrawal is the scam, not the cost of
-          doing business.
-        </li>
-      </ol>
+      <h2>Three checks before you wire money</h2>
+      <p className="verify-intro">
+        Run all three before any transfer. Tap each one when you have
+        actually done it — don’t send until all three are checked.
+      </p>
+      <div className="verify-steps">
+        {VERIFY_STEPS.map((s, i) => (
+          <button
+            key={s.title}
+            className={`verify-step ${checked.has(i) ? 'done' : ''}`}
+            onClick={() => toggle(i)}
+            aria-pressed={checked.has(i)}
+          >
+            <span className="verify-box">{checked.has(i) ? '✓' : '○'}</span>
+            <span className="verify-text">
+              <strong>{s.title}</strong>
+              <span>{s.body}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+      <p className="verify-progress">
+        {checked.size} of {VERIFY_STEPS.length} checks done
+        {allDone
+          ? ' — all three done. If anything still feels off, stop and call the official number.'
+          : ' — don’t send until all three are checked.'}
+      </p>
       <p className="sources">
         Patterns in this trainer are drawn from public investor alerts by the
         SEC, FINRA, and FTC. No victim names, amounts, chat logs, or transfer
@@ -230,7 +306,8 @@ export default function App() {
         </p>
         <p className="footer-note">
           Built for the AWS Amplify Your Ideas hackathon · Category:
-          #social-good · Deployed on the AWS Amplify free tier.
+          #social-good · Built with React + Vite, ready to deploy on the AWS
+          Amplify free tier.
         </p>
       </footer>
     </div>

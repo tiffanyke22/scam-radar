@@ -9,7 +9,9 @@ in one minute.
 **Prize:** $100,000 cash pool — $15,000 per category champion, $5,000 per
 runner-up, each plus $5,000 in AWS credits
 **Deadline:** January 15, 2027, 11:59 PM PST (= January 16, 2027, 15:59 Beijing)
-**Status:** Local skeleton — builds and runs. Not yet deployed, not yet
+**Status:** Core product complete locally — 6-scenario trainer with a
+60-second countdown, interactive 3-step pre-transfer checklist, and a
+sample Market Minute card. Builds and runs. Not yet deployed, not yet
 submitted. Blocked on an AWS account (see below).
 
 ## The problem
@@ -33,9 +35,10 @@ trap before the money moves.
 2. **Market Minute card** — The daily US market close in one minute: S&P 500,
    Nasdaq, Dow, biggest movers, VIX, and what to watch next. (Sample data in
    this skeleton; live data wiring is a Week 2 task.)
-3. **Verify steps** — Three checks before sending money anywhere: open the
-   official app yourself, check the domain letter by letter, never pay to
-   withdraw your own money.
+3. **Verify steps** — Three checks before sending money anywhere, as a
+   tap-to-confirm checklist: verify the recipient independently, verify
+   the channel (open the official app yourself, check the domain letter
+   by letter), and take a 24-hour cooling-off period.
 
 ## Why this category scores
 
@@ -107,25 +110,30 @@ Requires Node 18+.
 
 ```
 src/
-  App.jsx            # Trainer, Market Minute card, verify steps
+  App.jsx            # Trainer (60s timer), Market Minute card, verify steps
   App.css            # Navy/green brand theme (matches @usmarketminute)
   main.jsx           # Entry point
+  index.css          # Base dark theme
   data/
     scenarios.js     # 6 fictionalized scam scenarios + sample market data
 amplify/
   data/resource.ts   # DRAFT Gen 2 data model (not wired yet — needs AWS account)
 ARTICLE-DRAFT.md     # 500+ word article draft for the submission
+DEMO-SCRIPT-DRAFT.md # Demo video script draft (< 3 min, record after deploy)
+PLAN.md              # Week-by-week execution plan to submission
 ```
 
 ## What is NOT done yet
 
+- [x] Eligibility check — ✅ VERIFIED 2026-12-08 in a live browser read
+      of the full official Rules: mainland China is NOT in the 28-item
+      exclusion list (the list includes Hong Kong, not the mainland).
 - [ ] AWS account + Amplify deployment (blocked — needs Zoe's AWS account
       and a card on file)
 - [ ] GitHub repo created + pushed (local git only)
 - [ ] Amplify skill installed in AWS Agent Toolkit + proof of use
-- [ ] Live market data (sample data only in this skeleton)
+- [ ] Live market data (sample data only in this build — the card is
+      clearly labeled demo-only, and the app must degrade to the sample
+      card, never to invented numbers)
 - [ ] Demo video (< 3 min) and final article
 - [ ] Builder Center profile + project submission
-- [ ] Eligibility check: the official rules list excluded countries; the
-      full list could not be read from the rules page by text fetch — must
-      be confirmed in a live browser before investing build weeks

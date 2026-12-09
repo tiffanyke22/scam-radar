@@ -154,8 +154,8 @@ export const SCENARIOS = [
 ];
 
 export const MARKET_MINUTE_SAMPLE = {
-  label: 'Sample data — Dec 8, 2026 close (demo only)',
-  date: 'Dec 8, 2026',
+  label: 'Sample data — Dec 7, 2026 close · Demo only, not live market data',
+  date: 'Dec 7, 2026',
   indices: [
     { name: 'S&P 500', value: '7,222.54', change: '-1.02%' },
     { name: 'Nasdaq', value: '—', change: '-1.49%' },
@@ -168,5 +168,5 @@ export const MARKET_MINUTE_SAMPLE = {
     { name: 'Microsoft', change: '+1.90%', why: 'Outperformed a down market' },
   ],
   vix: 'VIX 23.26 (+7.34%)',
-  watch: 'Fed decision lands Dec 9, 2:00 PM ET — markets expect a 25bp hike.',
+  watch: 'Fed decision lands Dec 9, 2:00 PM ET — watch the market reaction.',
 };
